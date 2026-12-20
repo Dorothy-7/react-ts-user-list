@@ -1,6 +1,6 @@
-import type { User } from "../types/user";
+import type { User } from "../types/User_List";
 
-export const users: User[] = [
+export const User_List: User[] = [
 	{
 		id: 1,
 		name: "鈴木太郎",
