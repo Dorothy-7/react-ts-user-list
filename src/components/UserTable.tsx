@@ -4,44 +4,81 @@ type Props = {
 	users: User[];
 };
 
+const toMonths = (days: number): number => {
+	return Math.floor(days / 30);
+};
+
+const thClass =
+	"border border-gray-300 bg-gray-100 px-3 py-2 whitespace-nowrap";
+const tdClass = "border border-gray-300 px-3 py-2 whitespace-nowrap";
+
 export const UserTable = ({ users }: Props) => {
 	return (
 		<table>
 			<thead>
 				<tr>
-					<th>名前</th>
-					<th>ロール</th>
-					<th>メールアドレス</th>
-					<th>年齢</th>
-					<th>郵便番号</th>
-					<th>電話番号</th>
-					<th>趣味</th>
-					<th>URL</th>
-					<th>勉強時間</th>
-					<th>課題番号</th>
-					<th>勉強中の言語</th>
-					<th>ハピネススコア</th>
-					<th>対応可能なメンター</th>
+					<th className={thClass}>名前</th>
+					<th className={thClass}>ロール</th>
+					<th className={thClass}>メールアドレス</th>
+					<th className={thClass}>年齢</th>
+					<th className={thClass}>郵便番号</th>
+					<th className={thClass}>電話番号</th>
+					<th className={thClass}>趣味</th>
+					<th className={thClass}>URL</th>
+					<th className={thClass}>勉強時間</th>
+					<th className={thClass}>課題番号</th>
+					<th className={thClass}>勉強中の言語</th>
+					<th className={thClass}>ハピネススコア</th>
+					<th className={thClass}>対応可能なメンター</th>
+					<th className={thClass}>実務経験月数</th>
+					<th className={thClass}>現場で使っている言語</th>
+					<th className={thClass}>担当できる課題番号初め</th>
+					<th className={thClass}>担当できる課題番号終わり</th>
+					<th className={thClass}>対応可能な生徒</th>
 				</tr>
 			</thead>
 
 			<tbody>
 				{users.map((user) => (
 					<tr key={user.id}>
-						<td>{user.name}</td>
-						<td>{user.role}</td>
-						<td>{user.email}</td>
-						<td>{user.age}</td>
-						<td>{user.postCode}</td>
-						<td>{user.phone}</td>
-						<td>{user.hobbies.join("、")}</td>
-						<td>
-							<a href={user.url}>{user.url}</a>
+						<td className={tdClass}>{user.name}</td>
+						<td className={tdClass}>{user.role}</td>
+						<td className={tdClass}>{user.email}</td>
+						<td className={tdClass}>{user.age}</td>
+						<td className={tdClass}>{user.postCode}</td>
+						<td className={tdClass}>{user.phone}</td>
+						<td className={tdClass}>{user.hobbies.join("、")}</td>
+						<td className={tdClass}>
+							<a href={user.url} className="text-blue-600 underline">
+								{user.url}
+							</a>
 						</td>
-						<td>{user.role === "student" ? user.studyMinutes : ""}</td>
-						<td>{user.role === "student" ? user.taskCode : ""}</td>
-						<td>{user.role === "student" ? user.studyLangs.join("、") : ""}</td>
-						<td>{user.role === "student" ? user.score : ""}</td>
+						<td className={tdClass}>
+							{user.role === "student" ? user.studyMinutes : ""}
+						</td>
+						<td className={tdClass}>
+							{user.role === "student" ? user.taskCode : ""}
+						</td>
+						<td className={tdClass}>
+							{user.role === "student" ? user.studyLangs.join("、") : ""}
+						</td>
+						<td className={tdClass}>
+							{user.role === "student" ? user.score : ""}
+						</td>
+						<td></td>
+						<td className={tdClass}>
+							{user.role === "mentor" ? toMonths(user.experienceDays) : ""}
+						</td>
+						<td className={tdClass}>
+							{user.role === "mentor" ? user.useLangs.join("、") : ""}
+						</td>
+						<td className={tdClass}>
+							{user.role === "mentor" ? user.availableStartCode : ""}
+						</td>
+						<td className={tdClass}>
+							{user.role === "mentor" ? user.availableEndCode : ""}
+						</td>
+						<td></td>
 					</tr>
 				))}
 			</tbody>
