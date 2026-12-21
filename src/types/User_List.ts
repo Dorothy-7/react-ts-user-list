@@ -26,3 +26,5 @@ export type Mentor = BaseUser & {
 };
 
 export type User = Student | Mentor;
+
+export type Tab = "all" | "student" | "mentor";

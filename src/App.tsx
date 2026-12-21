@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { UserTable } from "./components/UserTable";
 import { User_List } from "./data/users";
-
-type Tab = "all" | "student" | "mentor";
+import type { Tab } from "./types/User_List";
 
 function App() {
 	const [tab, setTab] = useState<Tab>("all");
@@ -39,7 +38,7 @@ function App() {
 				</button>
 			</div>
 			<p>現在のタブ：{tab}</p>
-			<UserTable users={filteredUsers} />
+			<UserTable users={filteredUsers} tab={tab} />
 		</div>
 	);
 }

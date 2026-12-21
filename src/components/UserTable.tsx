@@ -1,7 +1,8 @@
-import type { User } from "../types/User_List";
+import type { Tab, User } from "../types/User_List";
 
 type Props = {
 	users: User[];
+	tab: Tab;
 };
 
 const toMonths = (days: number): number => {
@@ -12,9 +13,12 @@ const thClass =
 	"border border-gray-300 bg-gray-100 px-3 py-2 whitespace-nowrap";
 const tdClass = "border border-gray-300 px-3 py-2 whitespace-nowrap";
 
-export const UserTable = ({ users }: Props) => {
+export const UserTable = ({ users, tab }: Props) => {
+	const showStudent = tab !== "mentor";
+	const showMentor = tab !== "student";
+
 	return (
-		<table>
+		<table className="border-collapse text-sm">
 			<thead>
 				<tr>
 					<th className={thClass}>名前</th>
@@ -25,19 +29,26 @@ export const UserTable = ({ users }: Props) => {
 					<th className={thClass}>電話番号</th>
 					<th className={thClass}>趣味</th>
 					<th className={thClass}>URL</th>
-					<th className={thClass}>勉強時間</th>
-					<th className={thClass}>課題番号</th>
-					<th className={thClass}>勉強中の言語</th>
-					<th className={thClass}>ハピネススコア</th>
-					<th className={thClass}>対応可能なメンター</th>
-					<th className={thClass}>実務経験月数</th>
-					<th className={thClass}>現場で使っている言語</th>
-					<th className={thClass}>担当できる課題番号初め</th>
-					<th className={thClass}>担当できる課題番号終わり</th>
-					<th className={thClass}>対応可能な生徒</th>
+					{showStudent && (
+						<>
+							<th className={thClass}>勉強時間</th>
+							<th className={thClass}>課題番号</th>
+							<th className={thClass}>勉強中の言語</th>
+							<th className={thClass}>ハピネススコア</th>
+							<th className={thClass}>対応可能なメンター</th>
+						</>
+					)}
+					{showMentor && (
+						<>
+							<th className={thClass}>実務経験月数</th>
+							<th className={thClass}>現場で使っている言語</th>
+							<th className={thClass}>担当できる課題番号初め</th>
+							<th className={thClass}>担当できる課題番号終わり</th>
+							<th className={thClass}>対応可能な生徒</th>
+						</>
+					)}
 				</tr>
 			</thead>
-
 			<tbody>
 				{users.map((user) => (
 					<tr key={user.id}>
@@ -53,32 +64,40 @@ export const UserTable = ({ users }: Props) => {
 								{user.url}
 							</a>
 						</td>
-						<td className={tdClass}>
-							{user.role === "student" ? user.studyMinutes : ""}
-						</td>
-						<td className={tdClass}>
-							{user.role === "student" ? user.taskCode : ""}
-						</td>
-						<td className={tdClass}>
-							{user.role === "student" ? user.studyLangs.join("、") : ""}
-						</td>
-						<td className={tdClass}>
-							{user.role === "student" ? user.score : ""}
-						</td>
-						<td></td>
-						<td className={tdClass}>
-							{user.role === "mentor" ? toMonths(user.experienceDays) : ""}
-						</td>
-						<td className={tdClass}>
-							{user.role === "mentor" ? user.useLangs.join("、") : ""}
-						</td>
-						<td className={tdClass}>
-							{user.role === "mentor" ? user.availableStartCode : ""}
-						</td>
-						<td className={tdClass}>
-							{user.role === "mentor" ? user.availableEndCode : ""}
-						</td>
-						<td></td>
+						{showStudent && (
+							<>
+								<td className={tdClass}>
+									{user.role === "student" ? user.studyMinutes : ""}
+								</td>
+								<td className={tdClass}>
+									{user.role === "student" ? user.taskCode : ""}
+								</td>
+								<td className={tdClass}>
+									{user.role === "student" ? user.studyLangs.join("、") : ""}
+								</td>
+								<td className={tdClass}>
+									{user.role === "student" ? user.score : ""}
+								</td>
+								<td className={tdClass}></td>
+							</>
+						)}
+						{showMentor && (
+							<>
+								<td className={tdClass}>
+									{user.role === "mentor" ? toMonths(user.experienceDays) : ""}
+								</td>
+								<td className={tdClass}>
+									{user.role === "mentor" ? user.useLangs.join("、") : ""}
+								</td>
+								<td className={tdClass}>
+									{user.role === "mentor" ? user.availableStartCode : ""}
+								</td>
+								<td className={tdClass}>
+									{user.role === "mentor" ? user.availableEndCode : ""}
+								</td>
+								<td className={tdClass}></td>
+							</>
+						)}
 					</tr>
 				))}
 			</tbody>
