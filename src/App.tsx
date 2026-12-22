@@ -35,7 +35,7 @@ function App() {
 				))}
 			</div>
 			<p>現在のタブ：{tab}</p>
-			<UserTable users={filteredUsers} tab={tab} />
+			<UserTable users={filteredUsers} allUsers={User_List} tab={tab} />
 		</div>
 	);
 }

@@ -1,7 +1,12 @@
 import type { Tab, User } from "../types/User_List";
+import {
+	getAvailableMentors,
+	getAvailableStudents,
+} from "../utils/availability";
 
 type Props = {
 	users: User[];
+	allUsers: User[];
 	tab: Tab;
 };
 
@@ -13,7 +18,7 @@ const thClass =
 	"border border-gray-300 bg-gray-100 px-3 py-2 whitespace-nowrap";
 const tdClass = "border border-gray-300 px-3 py-2 whitespace-nowrap";
 
-export const UserTable = ({ users, tab }: Props) => {
+export const UserTable = ({ users, allUsers, tab }: Props) => {
 	const showStudent = tab !== "mentor";
 	const showMentor = tab !== "student";
 
@@ -78,7 +83,11 @@ export const UserTable = ({ users, tab }: Props) => {
 								<td className={tdClass}>
 									{user.role === "student" ? user.score : ""}
 								</td>
-								<td className={tdClass}></td>
+								<td className={tdClass}>
+									{user.role === "student"
+										? getAvailableMentors(user, allUsers).join("、")
+										: ""}
+								</td>
 							</>
 						)}
 						{showMentor && (
@@ -95,7 +104,11 @@ export const UserTable = ({ users, tab }: Props) => {
 								<td className={tdClass}>
 									{user.role === "mentor" ? user.availableEndCode : ""}
 								</td>
-								<td className={tdClass}></td>
+								<td className={tdClass}>
+									{user.role === "mentor"
+										? getAvailableStudents(user, allUsers).join("、")
+										: ""}
+								</td>
 							</>
 						)}
 					</tr>
