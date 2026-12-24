@@ -66,7 +66,10 @@ function App() {
 								? "bg-blue-500 text-white"
 								: "bg-gray-200 text-gray-700"
 						}`}
-						onClick={() => setTab(tabItem.value)}
+						onClick={() => {
+							setTab(tabItem.value);
+							setSort(null);
+						}}
 					>
 						{tabItem.label}
 					</button>
