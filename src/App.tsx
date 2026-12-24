@@ -1,13 +1,47 @@
 import { useState } from "react";
 import { UserTable } from "./components/UserTable";
 import { User_List } from "./data/users";
-import type { Sort, Tab } from "./types/User_List";
+import type { Sort, SortKey, SortOrder, Tab } from "./types/User_List";
 import { sortUsers } from "./utils/sort";
 
 const TABS: { value: Tab; label: string }[] = [
 	{ value: "all", label: "全員" },
 	{ value: "student", label: "生徒のみ" },
 	{ value: "mentor", label: "メンターのみ" },
+];
+
+const SORT_BUTTONS: {
+	tab: Tab;
+	sortKey: SortKey;
+	sortOrder: SortOrder;
+	label: string;
+}[] = [
+	{
+		tab: "student",
+		sortKey: "studyMinutes",
+		sortOrder: "asc",
+		label: "勉強時間 昇順",
+	},
+	{
+		tab: "student",
+		sortKey: "studyMinutes",
+		sortOrder: "desc",
+		label: "勉強時間 降順",
+	},
+	{ tab: "student", sortKey: "score", sortOrder: "asc", label: "スコア 昇順" },
+	{ tab: "student", sortKey: "score", sortOrder: "desc", label: "スコア 降順" },
+	{
+		tab: "mentor",
+		sortKey: "experienceDays",
+		sortOrder: "asc",
+		label: "実務経験 昇順",
+	},
+	{
+		tab: "mentor",
+		sortKey: "experienceDays",
+		sortOrder: "desc",
+		label: "実務経験 降順",
+	},
 ];
 
 function App() {
@@ -38,13 +72,30 @@ function App() {
 					</button>
 				))}
 			</div>
-			<button
-				type="button"
-				className="mb-4 rounded-md bg-gray-200 px-4 py-2"
-				onClick={() => setSort({ key: "studyMinutes", order: "asc" })}
-			>
-				勉強時間 昇順
-			</button>
+			<div className="mb-4 flex gap-2">
+				{SORT_BUTTONS.filter((sortButton) => sortButton.tab === tab).map(
+					(sortButton) => (
+						<button
+							key={sortButton.label}
+							type="button"
+							className={`rounded-md px-4 py-2 ${
+								sort?.key === sortButton.sortKey &&
+								sort?.order === sortButton.sortOrder
+									? "bg-green-600 text-white"
+									: "bg-gray-200 text-gray-700"
+							}`}
+							onClick={() =>
+								setSort({
+									key: sortButton.sortKey,
+									order: sortButton.sortOrder,
+								})
+							}
+						>
+							{sortButton.label}
+						</button>
+					),
+				)}
+			</div>
 			<UserTable users={sortedUsers} allUsers={User_List} tab={tab} />
 		</div>
 	);
