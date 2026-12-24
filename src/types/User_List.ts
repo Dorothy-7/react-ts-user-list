@@ -28,3 +28,10 @@ export type Mentor = BaseUser & {
 export type User = Student | Mentor;
 
 export type Tab = "all" | "student" | "mentor";
+
+export type SortKey = "studyMinutes" | "score" | "experienceDays";
+export type SortOrder = "asc" | "desc";
+export type Sort = {
+	key: SortKey;
+	order: SortOrder;
+};

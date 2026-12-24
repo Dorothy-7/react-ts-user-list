@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { UserTable } from "./components/UserTable";
 import { User_List } from "./data/users";
-import type { Tab } from "./types/User_List";
+import type { Sort, Tab } from "./types/User_List";
+import { sortUsers } from "./utils/sort";
 
 const TABS: { value: Tab; label: string }[] = [
 	{ value: "all", label: "全員" },
@@ -11,9 +12,12 @@ const TABS: { value: Tab; label: string }[] = [
 
 function App() {
 	const [tab, setTab] = useState<Tab>("all");
+	const [sort, setSort] = useState<Sort | null>(null);
 
 	const filteredUsers =
 		tab === "all" ? User_List : User_List.filter((user) => user.role === tab);
+
+	const sortedUsers = sortUsers(filteredUsers, sort);
 
 	return (
 		<div className="p-4">
@@ -34,10 +38,15 @@ function App() {
 					</button>
 				))}
 			</div>
-			<p>現在のタブ：{tab}</p>
-			<UserTable users={filteredUsers} allUsers={User_List} tab={tab} />
+			<button
+				type="button"
+				className="mb-4 rounded-md bg-gray-200 px-4 py-2"
+				onClick={() => setSort({ key: "studyMinutes", order: "asc" })}
+			>
+				勉強時間 昇順
+			</button>
+			<UserTable users={sortedUsers} allUsers={User_List} tab={tab} />
 		</div>
 	);
 }
-
 export default App;
