@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { UserForm } from "./components/UserForm";
 import { UserTable } from "./components/UserTable";
 import { User_List } from "./data/users";
 import type { Sort, SortKey, SortOrder, Tab, User } from "./types/User_List";
@@ -76,6 +77,7 @@ function App() {
 	return (
 		<div className="p-4">
 			<h1 className="mb-4 text-2xl font-bold">ユーザー一覧</h1>
+			<UserForm />
 			<button
 				type="button"
 				className="mb-4 rounded-md bg-gray-200 px-4 py-2"
