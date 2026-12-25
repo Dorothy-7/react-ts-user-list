@@ -55,36 +55,14 @@ function App() {
 
 	const sortedUsers = sortUsers(filteredUsers, sort);
 
-	const addTestUser = () => {
-		const newUser: User = {
-			id: users.length + 1,
-			name: "テスト太郎",
-			role: "student",
-			email: "test9@happiness.com",
-			age: 20,
-			postCode: "100-0001",
-			phone: "0120000009",
-			hobbies: ["読書"],
-			url: "https://test.com",
-			studyMinutes: 100,
-			taskCode: 201,
-			studyLangs: ["Rails"],
-			score: 50,
-		};
-		setUsers([...users, newUser]);
+	const handleAddUser = (user: User) => {
+		setUsers([...users, user]);
 	};
 
 	return (
 		<div className="p-4">
 			<h1 className="mb-4 text-2xl font-bold">ユーザー一覧</h1>
-			<UserForm />
-			<button
-				type="button"
-				className="mb-4 rounded-md bg-gray-200 px-4 py-2"
-				onClick={addTestUser}
-			>
-				テストの生徒を追加
-			</button>
+			<UserForm nextId={users.length + 1} onAdd={handleAddUser} />
 			<div className="mb-4 flex gap-2">
 				{TABS.map((tabItem) => (
 					<button

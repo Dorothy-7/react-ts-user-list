@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Student } from "../types/User_List";
+import type { Student, User } from "../types/User_List";
 
 type FormValues = {
 	name: string;
@@ -13,6 +13,11 @@ type FormValues = {
 	taskCode: string;
 	studyLangs: string;
 	score: string;
+};
+
+type Props = {
+	nextId: number;
+	onAdd: (user: User) => void;
 };
 
 const INITIAL_VALUES: FormValues = {
@@ -45,17 +50,17 @@ const FIELDS: { name: keyof FormValues; label: string }[] = [
 
 const toList = (text: string): string[] => {
 	return text
-		.split(",")
+		.split("、")
 		.map((item) => item.trim())
 		.filter((item) => item !== "");
 };
 
-export const UserForm = () => {
+export const UserForm = ({ nextId, onAdd }: Props) => {
 	const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
 
 	const handleSubmit = () => {
 		const newStudent: Student = {
-			id: 0, // 仮の値。次の回で直す
+			id: nextId,
 			name: values.name,
 			role: "student",
 			email: values.email,
@@ -69,7 +74,8 @@ export const UserForm = () => {
 			studyLangs: toList(values.studyLangs),
 			score: Number(values.score),
 		};
-		console.log(newStudent);
+		onAdd(newStudent);
+		setValues(INITIAL_VALUES);
 	};
 
 	return (
