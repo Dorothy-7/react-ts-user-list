@@ -97,8 +97,23 @@ const toList = (text: string): string[] => {
 export const UserForm = ({ nextId, onAdd }: Props) => {
 	const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
 	const [role, setRole] = useState<Role>("student");
+	const [errorMessage, setErrorMessage] = useState<string>("");
+
+	const visibleFields = FIELDS.filter(
+		(field) => field.target === "common" || field.target === role,
+	);
 
 	const handleSubmit = () => {
+		const emptyFields = visibleFields.filter(
+			(field) => values[field.name].trim() === "",
+		);
+		if (emptyFields.length > 0) {
+			const labels = emptyFields.map((field) => field.label).join("、");
+			setErrorMessage(`未入力の項目があります：${labels}`);
+			return;
+		}
+		setErrorMessage("");
+
 		const common = {
 			id: nextId,
 			name: values.name,
@@ -153,9 +168,7 @@ export const UserForm = ({ nextId, onAdd }: Props) => {
 				))}
 			</div>
 			<div className="grid grid-cols-2 gap-3">
-				{FIELDS.filter(
-					(field) => field.target === "common" || field.target === role,
-				).map((field) => (
+				{visibleFields.map((field) => (
 					<label key={field.name} className="flex flex-col text-sm">
 						{field.label}
 						<input
@@ -169,7 +182,9 @@ export const UserForm = ({ nextId, onAdd }: Props) => {
 					</label>
 				))}
 			</div>
-
+			{errorMessage !== "" && (
+				<p className="mt-3 text-sm text-red-600">{errorMessage}</p>
+			)}
 			<button
 				type="button"
 				className="mt-4 rounded-md bg-blue-500 px-4 py-2 text-white"
