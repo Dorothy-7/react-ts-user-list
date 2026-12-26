@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Student, User } from "../types/User_List";
+import type { Mentor, Student, User } from "../types/User_List";
 
 type FormValues = {
 	name: string;
@@ -99,22 +99,37 @@ export const UserForm = ({ nextId, onAdd }: Props) => {
 	const [role, setRole] = useState<Role>("student");
 
 	const handleSubmit = () => {
-		const newStudent: Student = {
+		const common = {
 			id: nextId,
 			name: values.name,
-			role: "student",
 			email: values.email,
 			age: Number(values.age),
 			postCode: values.postCode,
 			phone: values.phone,
 			hobbies: toList(values.hobbies),
 			url: values.url,
-			studyMinutes: Number(values.studyMinutes),
-			taskCode: Number(values.taskCode),
-			studyLangs: toList(values.studyLangs),
-			score: Number(values.score),
 		};
-		onAdd(newStudent);
+		if (role === "student") {
+			const newStudent: Student = {
+				...common,
+				role: "student",
+				studyMinutes: Number(values.studyMinutes),
+				taskCode: Number(values.taskCode),
+				studyLangs: toList(values.studyLangs),
+				score: Number(values.score),
+			};
+			onAdd(newStudent);
+		} else {
+			const newMentor: Mentor = {
+				...common,
+				role: "mentor",
+				experienceDays: Number(values.experienceDays),
+				useLangs: toList(values.useLangs),
+				availableStartCode: Number(values.availableStartCode),
+				availableEndCode: Number(values.availableEndCode),
+			};
+			onAdd(newMentor);
+		}
 		setValues(INITIAL_VALUES);
 	};
 
@@ -137,14 +152,6 @@ export const UserForm = ({ nextId, onAdd }: Props) => {
 					</button>
 				))}
 			</div>
-
-			{/* FIELDS（15個の一覧表）
-              ↓ filter：今のロールに必要なものだけ残す
-              11個
-              ↓ map：1つずつ、<label> と <input> に変える
-              入力欄が11個
-              ↓ 外枠の grid で、2列に並べる
-              画面に表示される */}
 			<div className="grid grid-cols-2 gap-3">
 				{FIELDS.filter(
 					(field) => field.target === "common" || field.target === role,
