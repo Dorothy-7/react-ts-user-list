@@ -74,6 +74,25 @@ function App() {
 		<div className="p-4">
 			<h1 className="mb-4 text-2xl font-bold">ユーザー一覧</h1>
 			<UserForm nextId={users.length + 1} onAdd={handleAddUser} />
+			<div className="mb-4 flex gap-2">
+				{TABS.map((tabItem) => (
+					<button
+						key={tabItem.value}
+						type="button"
+						className={`rounded-md px-4 py-2 ${
+							tab === tabItem.value
+								? "bg-blue-500 text-white"
+								: "bg-gray-200 text-gray-700"
+						}`}
+						onClick={() => {
+							setTab(tabItem.value);
+							setSort(null);
+						}}
+					>
+						{tabItem.label}
+					</button>
+				))}
+			</div>
 			<div className="mb-4 flex gap-4">
 				<label className="text-sm">
 					趣味：
@@ -105,25 +124,6 @@ function App() {
 						))}
 					</select>
 				</label>
-			</div>
-			<div className="mb-4 flex gap-2">
-				{TABS.map((tabItem) => (
-					<button
-						key={tabItem.value}
-						type="button"
-						className={`rounded-md px-4 py-2 ${
-							tab === tabItem.value
-								? "bg-blue-500 text-white"
-								: "bg-gray-200 text-gray-700"
-						}`}
-						onClick={() => {
-							setTab(tabItem.value);
-							setSort(null);
-						}}
-					>
-						{tabItem.label}
-					</button>
-				))}
 			</div>
 			<div className="mb-4 flex gap-2">
 				{SORT_BUTTONS.filter((sortButton) => sortButton.tab === tab).map(
