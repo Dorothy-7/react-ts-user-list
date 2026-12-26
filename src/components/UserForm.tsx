@@ -13,12 +13,18 @@ type FormValues = {
 	taskCode: string;
 	studyLangs: string;
 	score: string;
+	experienceDays: string;
+	useLangs: string;
+	availableStartCode: string;
+	availableEndCode: string;
 };
 
 type Props = {
 	nextId: number;
 	onAdd: (user: User) => void;
 };
+
+type Role = "student" | "mentor";
 
 const INITIAL_VALUES: FormValues = {
 	name: "",
@@ -32,20 +38,53 @@ const INITIAL_VALUES: FormValues = {
 	taskCode: "",
 	studyLangs: "",
 	score: "",
+	experienceDays: "",
+	useLangs: "",
+	availableStartCode: "",
+	availableEndCode: "",
 };
 
-const FIELDS: { name: keyof FormValues; label: string }[] = [
-	{ name: "name", label: "名前" },
-	{ name: "email", label: "メールアドレス" },
-	{ name: "age", label: "年齢" },
-	{ name: "postCode", label: "郵便番号" },
-	{ name: "phone", label: "電話番号" },
-	{ name: "hobbies", label: "趣味（「、」で区切る）" },
-	{ name: "url", label: "URL" },
-	{ name: "studyMinutes", label: "勉強時間" },
-	{ name: "taskCode", label: "課題番号" },
-	{ name: "studyLangs", label: "勉強中の言語（「、」で区切る）" },
-	{ name: "score", label: "ハピネススコア" },
+const FIELDS: {
+	name: keyof FormValues;
+	label: string;
+	target: Role | "common";
+}[] = [
+	{ name: "name", label: "名前", target: "common" },
+	{ name: "email", label: "メールアドレス", target: "common" },
+	{ name: "age", label: "年齢", target: "common" },
+	{ name: "postCode", label: "郵便番号", target: "common" },
+	{ name: "phone", label: "電話番号", target: "common" },
+	{ name: "hobbies", label: "趣味（「、」で区切る）", target: "common" },
+	{ name: "url", label: "URL", target: "common" },
+	{ name: "studyMinutes", label: "勉強時間", target: "student" },
+	{ name: "taskCode", label: "課題番号", target: "student" },
+	{
+		name: "studyLangs",
+		label: "勉強中の言語（「、」で区切る）",
+		target: "student",
+	},
+	{ name: "score", label: "ハピネススコア", target: "student" },
+	{ name: "experienceDays", label: "実務経験日数", target: "mentor" },
+	{
+		name: "useLangs",
+		label: "現場で使っている言語（「、」で区切る）",
+		target: "mentor",
+	},
+	{
+		name: "availableStartCode",
+		label: "担当できる課題番号初め",
+		target: "mentor",
+	},
+	{
+		name: "availableEndCode",
+		label: "担当できる課題番号終わり",
+		target: "mentor",
+	},
+];
+
+const ROLES: { value: Role; label: string }[] = [
+	{ value: "student", label: "生徒" },
+	{ value: "mentor", label: "メンター" },
 ];
 
 const toList = (text: string): string[] => {
@@ -57,6 +96,7 @@ const toList = (text: string): string[] => {
 
 export const UserForm = ({ nextId, onAdd }: Props) => {
 	const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
+	const [role, setRole] = useState<Role>("student");
 
 	const handleSubmit = () => {
 		const newStudent: Student = {
@@ -81,8 +121,34 @@ export const UserForm = ({ nextId, onAdd }: Props) => {
 	return (
 		<div className="mb-6 rounded-md border border-gray-300 p-4">
 			<h2 className="mb-3 text-lg font-bold">新規作成</h2>
+			<div className="mb-3 flex gap-2">
+				{ROLES.map((roleItem) => (
+					<button
+						key={roleItem.value}
+						type="button"
+						className={`rounded-md px-3 py-1 text-sm ${
+							role === roleItem.value
+								? "bg-gray-700 text-white"
+								: "bg-gray-200 text-gray-700"
+						}`}
+						onClick={() => setRole(roleItem.value)}
+					>
+						{roleItem.label}
+					</button>
+				))}
+			</div>
+
+			{/* FIELDS（15個の一覧表）
+              ↓ filter：今のロールに必要なものだけ残す
+              11個
+              ↓ map：1つずつ、<label> と <input> に変える
+              入力欄が11個
+              ↓ 外枠の grid で、2列に並べる
+              画面に表示される */}
 			<div className="grid grid-cols-2 gap-3">
-				{FIELDS.map((field) => (
+				{FIELDS.filter(
+					(field) => field.target === "common" || field.target === role,
+				).map((field) => (
 					<label key={field.name} className="flex flex-col text-sm">
 						{field.label}
 						<input
