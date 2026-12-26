@@ -149,7 +149,11 @@ function App() {
 					),
 				)}
 			</div>
-			<UserTable users={sortedUsers} allUsers={users} tab={tab} />
+			{sortedUsers.length === 0 ? (
+				<p className="text-sm text-gray-500">該当するユーザーがいません。</p>
+			) : (
+				<UserTable users={sortedUsers} allUsers={users} tab={tab} />
+			)}
 		</div>
 	);
 }
