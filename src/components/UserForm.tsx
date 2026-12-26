@@ -82,6 +82,16 @@ const FIELDS: {
 	},
 ];
 
+const NUMBER_FIELDS: (keyof FormValues)[] = [
+	"age",
+	"studyMinutes",
+	"taskCode",
+	"score",
+	"experienceDays",
+	"availableStartCode",
+	"availableEndCode",
+];
+
 const ROLES: { value: Role; label: string }[] = [
 	{ value: "student", label: "生徒" },
 	{ value: "mentor", label: "メンター" },
@@ -110,6 +120,16 @@ export const UserForm = ({ nextId, onAdd }: Props) => {
 		if (emptyFields.length > 0) {
 			const labels = emptyFields.map((field) => field.label).join("、");
 			setErrorMessage(`未入力の項目があります：${labels}`);
+			return;
+		}
+		const invalidFields = visibleFields.filter(
+			(field) =>
+				NUMBER_FIELDS.includes(field.name) &&
+				Number.isNaN(Number(values[field.name])),
+		);
+		if (invalidFields.length > 0) {
+			const labels = invalidFields.map((field) => field.label).join("、");
+			setErrorMessage(`半角の数字で入力してください：${labels}`);
 			return;
 		}
 		setErrorMessage("");

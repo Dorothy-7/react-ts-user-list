@@ -27,7 +27,7 @@ export const User_List: User[] = [
 		hobbies: ["サッカー", "ランニング", "筋トレ"],
 		url: "https://bbb.com",
 		experienceDays: 1850,
-		useLangs: ["Next.js", "GoLang"],
+		useLangs: ["Next.js", "Golang"],
 		availableStartCode: 201,
 		availableEndCode: 302,
 	},
