@@ -45,17 +45,24 @@ const SORT_BUTTONS: {
 	},
 ];
 
+const getLangs = (user: User): string[] => {
+	return user.role === "student" ? user.studyLangs : user.useLangs;
+};
+
 function App() {
 	const [tab, setTab] = useState<Tab>("all");
 	const [sort, setSort] = useState<Sort | null>(null);
 	const [users, setUsers] = useState<User[]>(User_List);
 	const [hobbyFilter, setHobbyFilter] = useState<string>("");
+	const [langFilter, setLangFilter] = useState<string>("");
 
 	const hobbyOptions = [...new Set(users.flatMap((user) => user.hobbies))];
+	const langOptions = [...new Set(users.flatMap((user) => getLangs(user)))];
 
 	const filteredUsers = users
 		.filter((user) => tab === "all" || user.role === tab)
-		.filter((user) => hobbyFilter === "" || user.hobbies.includes(hobbyFilter));
+		.filter((user) => hobbyFilter === "" || user.hobbies.includes(hobbyFilter))
+		.filter((user) => langFilter === "" || getLangs(user).includes(langFilter));
 
 	const sortedUsers = sortUsers(filteredUsers, sort);
 
@@ -79,6 +86,21 @@ function App() {
 						{hobbyOptions.map((hobby) => (
 							<option key={hobby} value={hobby}>
 								{hobby}
+							</option>
+						))}
+					</select>
+				</label>
+				<label className="text-sm">
+					言語：
+					<select
+						className="ml-1 rounded-md border border-gray-300 px-2 py-1"
+						value={langFilter}
+						onChange={(event) => setLangFilter(event.target.value)}
+					>
+						<option value="">すべて</option>
+						{langOptions.map((lang) => (
+							<option key={lang} value={lang}>
+								{lang}
 							</option>
 						))}
 					</select>
