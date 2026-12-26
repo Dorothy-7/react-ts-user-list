@@ -49,9 +49,13 @@ function App() {
 	const [tab, setTab] = useState<Tab>("all");
 	const [sort, setSort] = useState<Sort | null>(null);
 	const [users, setUsers] = useState<User[]>(User_List);
+	const [hobbyFilter, setHobbyFilter] = useState<string>("");
 
-	const filteredUsers =
-		tab === "all" ? users : users.filter((user) => user.role === tab);
+	const hobbyOptions = [...new Set(users.flatMap((user) => user.hobbies))];
+
+	const filteredUsers = users
+		.filter((user) => tab === "all" || user.role === tab)
+		.filter((user) => hobbyFilter === "" || user.hobbies.includes(hobbyFilter));
 
 	const sortedUsers = sortUsers(filteredUsers, sort);
 
@@ -63,6 +67,23 @@ function App() {
 		<div className="p-4">
 			<h1 className="mb-4 text-2xl font-bold">ユーザー一覧</h1>
 			<UserForm nextId={users.length + 1} onAdd={handleAddUser} />
+			<div className="mb-4 flex gap-4">
+				<label className="text-sm">
+					趣味：
+					<select
+						className="ml-1 rounded-md border border-gray-300 px-2 py-1"
+						value={hobbyFilter}
+						onChange={(event) => setHobbyFilter(event.target.value)}
+					>
+						<option value="">すべて</option>
+						{hobbyOptions.map((hobby) => (
+							<option key={hobby} value={hobby}>
+								{hobby}
+							</option>
+						))}
+					</select>
+				</label>
+			</div>
 			<div className="mb-4 flex gap-2">
 				{TABS.map((tabItem) => (
 					<button
