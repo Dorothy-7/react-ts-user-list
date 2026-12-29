@@ -1,122 +1,160 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from "react";
+import { UserForm } from "./components/UserForm";
+import { UserTable } from "./components/UserTable";
+import { User_List } from "./data/users";
+import type { Sort, SortKey, SortOrder, Tab, User } from "./types/User_List";
+import { sortUsers } from "./utils/sort";
+
+const TABS: { value: Tab; label: string }[] = [
+	{ value: "all", label: "全員" },
+	{ value: "student", label: "生徒のみ" },
+	{ value: "mentor", label: "メンターのみ" },
+];
+
+const SORT_BUTTONS: {
+	tab: Tab;
+	sortKey: SortKey;
+	sortOrder: SortOrder;
+	label: string;
+}[] = [
+	{
+		tab: "student",
+		sortKey: "studyMinutes",
+		sortOrder: "asc",
+		label: "勉強時間 昇順",
+	},
+	{
+		tab: "student",
+		sortKey: "studyMinutes",
+		sortOrder: "desc",
+		label: "勉強時間 降順",
+	},
+	{ tab: "student", sortKey: "score", sortOrder: "asc", label: "スコア 昇順" },
+	{ tab: "student", sortKey: "score", sortOrder: "desc", label: "スコア 降順" },
+	{
+		tab: "mentor",
+		sortKey: "experienceDays",
+		sortOrder: "asc",
+		label: "実務経験 昇順",
+	},
+	{
+		tab: "mentor",
+		sortKey: "experienceDays",
+		sortOrder: "desc",
+		label: "実務経験 降順",
+	},
+];
+
+const getLangs = (user: User): string[] => {
+	return user.role === "student" ? user.studyLangs : user.useLangs;
+};
 
 function App() {
-  const [count, setCount] = useState(0)
+	const [tab, setTab] = useState<Tab>("all");
+	const [sort, setSort] = useState<Sort | null>(null);
+	const [users, setUsers] = useState<User[]>(User_List);
+	const [hobbyFilter, setHobbyFilter] = useState<string>("");
+	const [langFilter, setLangFilter] = useState<string>("");
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+	const hobbyOptions = [...new Set(users.flatMap((user) => user.hobbies))];
+	const langOptions = [...new Set(users.flatMap((user) => getLangs(user)))];
 
-      <div className="ticks"></div>
+	const filteredUsers = users
+		.filter((user) => tab === "all" || user.role === tab)
+		.filter((user) => hobbyFilter === "" || user.hobbies.includes(hobbyFilter))
+		.filter((user) => langFilter === "" || getLangs(user).includes(langFilter));
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+	const sortedUsers = sortUsers(filteredUsers, sort);
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+	const handleAddUser = (user: User) => {
+		setUsers([...users, user]);
+	};
+
+	return (
+		<div className="p-4">
+			<h1 className="mb-4 text-2xl font-bold">ユーザー一覧</h1>
+			<UserForm nextId={users.length + 1} onAdd={handleAddUser} />
+			<div className="mb-4 flex gap-2">
+				{TABS.map((tabItem) => (
+					<button
+						key={tabItem.value}
+						type="button"
+						className={`rounded-md px-4 py-2 ${
+							tab === tabItem.value
+								? "bg-blue-500 text-white"
+								: "bg-gray-200 text-gray-700"
+						}`}
+						onClick={() => {
+							setTab(tabItem.value);
+							setSort(null);
+						}}
+					>
+						{tabItem.label}
+					</button>
+				))}
+			</div>
+			<div className="mb-4 flex gap-4">
+				<label className="text-sm">
+					趣味：
+					<select
+						className="ml-1 rounded-md border border-gray-300 px-2 py-1"
+						value={hobbyFilter}
+						onChange={(event) => setHobbyFilter(event.target.value)}
+					>
+						<option value="">すべて</option>
+						{hobbyOptions.map((hobby) => (
+							<option key={hobby} value={hobby}>
+								{hobby}
+							</option>
+						))}
+					</select>
+				</label>
+				<label className="text-sm">
+					言語：
+					<select
+						className="ml-1 rounded-md border border-gray-300 px-2 py-1"
+						value={langFilter}
+						onChange={(event) => setLangFilter(event.target.value)}
+					>
+						<option value="">すべて</option>
+						{langOptions.map((lang) => (
+							<option key={lang} value={lang}>
+								{lang}
+							</option>
+						))}
+					</select>
+				</label>
+			</div>
+			<div className="mb-4 flex gap-2">
+				{SORT_BUTTONS.filter((sortButton) => sortButton.tab === tab).map(
+					(sortButton) => (
+						<button
+							key={sortButton.label}
+							type="button"
+							className={`rounded-md px-4 py-2 ${
+								sort?.key === sortButton.sortKey &&
+								sort?.order === sortButton.sortOrder
+									? "bg-green-600 text-white"
+									: "bg-gray-200 text-gray-700"
+							}`}
+							onClick={() =>
+								setSort({
+									key: sortButton.sortKey,
+									order: sortButton.sortOrder,
+								})
+							}
+						>
+							{sortButton.label}
+						</button>
+					),
+				)}
+			</div>
+			{sortedUsers.length === 0 ? (
+				<p className="text-sm text-gray-500">該当するユーザーがいません。</p>
+			) : (
+				<UserTable users={sortedUsers} allUsers={users} tab={tab} />
+			)}
+		</div>
+	);
 }
-
-export default App
+export default App;
